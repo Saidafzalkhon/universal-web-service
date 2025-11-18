@@ -1,0 +1,77 @@
+databaseChangeLog:
+  - changeSet:
+      id: 00004-wallet-insert
+      author: Saidafzalxon
+      changes:
+        - insert:
+            tableName: wallets
+            columns:
+              - column: { name: client_id, value: "634247" }
+              - column: { name: phone, value: "998901234567" }
+              - column: { name: wallet_number, value: "9990000000000003" }
+              - column: { name: owner_name, value: "PUSHKIN A.S." }
+              - column: { name: balance, valueNumeric: 420000 }
+
+        - insert:
+            tableName: wallets
+            columns:
+              - column: { name: client_id, value: "777001" }
+              - column: { name: phone, value: "998901112233" }
+              - column: { name: wallet_number, value: "9990000000000011" }
+              - column: { name: owner_name, value: "Saidafzalxon" }
+              - column: { name: balance, valueNumeric: 150000 }
+
+        - insert:
+            tableName: wallets
+            columns:
+              - column: { name: client_id, value: "777002" }
+              - column: { name: phone, value: "998909998877" }
+              - column: { name: wallet_number, value: "9990000000000029" }
+              - column: { name: owner_name, value: "Alijon" }
+              - column: { name: balance, valueNumeric: 900000 }
+
+        - insert:
+            tableName: wallets
+            columns:
+              - column: { name: client_id, value: "777003" }
+              - column: { name: phone, value: "998935551122" }
+              - column: { name: wallet_number, value: "9990000000000037" }
+              - column: { name: owner_name, value: "Bekmirza" }
+              - column: { name: balance, valueNumeric: 1000000 }
+
+        - insert:
+            tableName: wallets
+            columns:
+              - column: { name: client_id, value: "777004" }
+              - column: { name: phone, value: "998971234567" }
+              - column: { name: wallet_number, value: "9990000000000045" }
+              - column: { name: owner_name, value: "Farhod" }
+              - column: { name: balance, valueNumeric: 250000 }
+
+        - insert:
+            tableName: wallets
+            columns:
+              - column: { name: client_id, value: "777005" }
+              - column: { name: phone, value: "998909090909" }
+              - column: { name: wallet_number, value: "9990000000000052" }
+              - column: { name: owner_name, value: "Begali" }
+              - column: { name: balance, valueNumeric: 765000 }
+
+        - insert:
+            tableName: wallets
+            columns:
+              - column: { name: client_id, value: "777006" }
+              - column: { name: phone, value: "998988877766" }
+              - column: { name: wallet_number, value: "9990000000000060" }
+              - column: { name: owner_name, value: "O'tkirbek" }
+              - column: { name: balance, valueNumeric: 320000 }
+
+        - insert:
+            tableName: wallets
+            columns:
+              - column: { name: client_id, value: "777007" }
+              - column: { name: phone, value: "998990001122" }
+              - column: { name: wallet_number, value: "9990000000000078" }
+              - column: { name: owner_name, value: "Jahongir" }
+              - column: { name: balance, valueNumeric: 880000 }
+

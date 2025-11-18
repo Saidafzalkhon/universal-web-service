@@ -1,0 +1,9 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/00001-wallet-create.yml
+  - include:
+      file: db/changelog/00002-wallet-limit-create.yml
+  - include:
+      file: db/changelog/00003-payment-transaction-create.yml
+  - include:
+      file: db/changelog/00004-wallet-insert.yml
