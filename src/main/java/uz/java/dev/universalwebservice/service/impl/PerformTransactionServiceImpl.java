@@ -12,15 +12,13 @@ import uz.java.dev.universalwebservice.entity.WalletLimit;
 import uz.java.dev.universalwebservice.exception.BusinessException;
 import uz.java.dev.universalwebservice.exception.ErrorCode;
 import uz.java.dev.universalwebservice.repository.PaymentTransactionRepository;
-import uz.java.dev.universalwebservice.repository.WalletLimitRepository;
-import uz.java.dev.universalwebservice.repository.WalletRepository;
 import uz.java.dev.universalwebservice.service.PerformTransactionService;
+import uz.java.dev.universalwebservice.service.WalletLimitService;
+import uz.java.dev.universalwebservice.service.WalletService;
 import uz.java.dev.universalwebservice.util.DateTimeUtil;
-import uz.java.dev.universalwebservice.util.ValidationUtil;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.Random;
 
@@ -28,26 +26,21 @@ import java.util.Random;
 @RequiredArgsConstructor
 public class PerformTransactionServiceImpl implements PerformTransactionService {
 
-    private final WalletRepository walletRepository;
-    private final WalletLimitRepository walletLimitRepository;
     private final PaymentTransactionRepository paymentTransactionRepository;
-    private final ValidationUtil validationUtil;
+    private final WalletService walletService;
+    private final WalletLimitService walletLimitService;
 
     @Override
     @Transactional
     public PerformTransactionResult handle(PerformTransactionCommand cmd) {
-        Wallet wallet = resolveWallet(cmd);
+        Wallet wallet = walletService.resolveWallet(cmd.getClientId(), cmd.getPhone(), cmd.getWalletNumber());
 
-        WalletLimit limit = findLatestLimit(wallet)
-                .orElseThrow(() -> new BusinessException(ErrorCode.LIMIT_EXCEEDED, "No limit found for wallet"));
-
+        WalletLimit limit = walletLimitService.findLatestLimit(wallet);
         if (cmd.getAmount() > limit.getLimitAmount()) {
             throw new BusinessException(ErrorCode.LIMIT_EXCEEDED, "Amount exceeds limit");
         }
 
-        long newBalance = wallet.getBalance() + cmd.getAmount();
-        wallet.setBalance(newBalance);
-        walletRepository.save(wallet);
+        wallet = walletService.updateBalance(wallet, cmd.getAmount());
 
         long providerTrnId = new Random().nextLong(1, Long.MAX_VALUE);
 
@@ -67,7 +60,7 @@ public class PerformTransactionServiceImpl implements PerformTransactionService 
 
         GenericParam balanceParam = new GenericParam();
         balanceParam.setParamKey("balance");
-        balanceParam.setParamValue(String.valueOf(newBalance));
+        balanceParam.setParamValue(String.valueOf(wallet.getBalance()));
 
         GenericParam dateParam = new GenericParam();
         dateParam.setParamKey("date");
@@ -81,31 +74,4 @@ public class PerformTransactionServiceImpl implements PerformTransactionService 
 
         return result;
     }
-
-    private Wallet resolveWallet(PerformTransactionCommand cmd) {
-        if (Objects.nonNull(cmd.getClientId())) {
-            return walletRepository.findByClientId(cmd.getClientId())
-                    .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "Wallet by client_id not found"));
-        }
-        if (Objects.nonNull(cmd.getPhone())) {
-            if (!validationUtil.isValidPhone(cmd.getPhone())) {
-                throw new BusinessException(ErrorCode.VALIDATION_ERROR, "Invalid phone format");
-            }
-            return walletRepository.findByPhone(cmd.getPhone())
-                    .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "Wallet by phone not found"));
-        }
-        if (Objects.nonNull(cmd.getWalletNumber())) {
-            if (!validationUtil.isValidWallet(cmd.getWalletNumber())) {
-                throw new BusinessException(ErrorCode.VALIDATION_ERROR, "Invalid wallet number");
-            }
-            return walletRepository.findByWalletNumber(cmd.getWalletNumber())
-                    .orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "Wallet by wallet number not found"));
-        }
-        throw new BusinessException(ErrorCode.VALIDATION_ERROR, "No identifier provided (client_id/phone/wallet)");
-    }
-
-    private Optional<WalletLimit> findLatestLimit(Wallet wallet) {
-        return walletLimitRepository.findTopByWalletOrderByCreatedDateDesc(wallet);
-    }
-
 }
